@@ -1,0 +1,38 @@
+# Site Configuration — University of Maryland BSWIFT II (BSOS HPC), Station: AK (Atsushi Kikumoto)
+# Setup guide: the lab's own notes, not published (CFDLab_projects resources/Computing/Zaratan/BSWIFT2_details.md)
+# Conda env:   the lab's mri, from config/conda/mri_environment_linux.yml
+# Job script:  config/HPC/UMD_BSWIFT/job_prepall.sh
+#
+# Runs seg and reg only (2026-12-07). No FSL, no Workbench and no GPU here, so plantus,
+# sweep and babel run on the PI's Mac. seg uses FSL only for --fix-qform.
+
+site: UMD
+station: BSWIFT_AK
+
+# Hardware
+transducer: DPX500_UMD             # see config/transducers/DPX500_UMD.yaml
+neuronavigation: Brainsight
+brainsight_version: "2.5.1"
+coordinate_system: "NIfTI:S:Scanner"
+
+# Pipeline choices
+segmentation: SimNIBS              # SPM | SimNIBS
+targeting: PlanTUS                 # CoM | PlanTUS
+acoustic_sim: BabelBrain           # kWave | Brainsight | BabelBrain
+thermal_sim: BabelBrain            # Brainsight | BabelBrain
+# Computing device (BabelBrain GPU backend): none without a request to OACS
+computing_device: "TBD"
+computing_backend: 1               # 1=CUDA, 2=OpenCL, 3=Metal
+
+# Software paths (BSWIFT II)
+fsl_bin: "TBD"                     # required key; FSL is not installed (2026-11-24)
+workbench_bin: "TBD"               # not installed (2026-11-24)
+babelbrain_dir: "/data/software-research/cfdlab/src/BabelBrain"
+
+# Scheduler (SLURM)
+scheduler: slurm
+
+# Data paths (BSWIFT II): working copies only, deleted once the results are back
+data_root: "/data/software-research/cfdlab/P.TUSExecute/"
+sub_list_dir: "SUB_LIST_UMD"
+atlases_dir: "TBD"

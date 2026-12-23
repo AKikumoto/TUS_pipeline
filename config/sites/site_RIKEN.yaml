@@ -1,0 +1,20 @@
+# Site — RIKEN. What every RIKEN machine shares.
+# A station YAML (station_RIKEN_<station>.yaml) names this file through its own `site:` key
+# and adds the machine's paths and hardware; where both give a key, the station wins.
+# Split out of the station file on 2026-12-20, so a site fact is written once.
+
+site: RIKEN
+
+# Hardware
+transducer: CTX500_RIKEN           # see config/transducers/CTX500_RIKEN.yaml
+neuronavigation: Brainsight
+coordinate_system: "NIfTI:S:Scanner"
+
+# Pipeline choices
+segmentation: SimNIBS              # SPM | SimNIBS
+targeting: PlanTUS                 # CoM | PlanTUS
+acoustic_sim: BabelBrain           # kWave | Brainsight | BabelBrain
+thermal_sim: BabelBrain            # Brainsight | BabelBrain
+
+# Data paths
+sub_list_dir: "SUB_LIST_PREP"      # relative to the station's data_root

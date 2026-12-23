@@ -1,0 +1,22 @@
+# Site — University of Maryland (CFD Lab). What every UMD machine shares.
+# A station YAML (station_UMD_<station>.yaml) names this file through its own `site:` key
+# and adds the machine's paths and hardware; where both give a key, the station wins.
+# Split out of the three station files on 2026-12-20: each of them carried these nine
+# keys, so a UMD fact had to be changed in three places and nothing checked they agreed.
+# Transducer test report: resources/TUS/manuals/UMD_DPX-500-4CH SN-48 NF SN-104 Brainbox (University of Maryland) - Rev A.pdf
+
+site: UMD
+
+# Hardware
+transducer: DPX500_UMD             # see config/transducers/DPX500_UMD.yaml
+neuronavigation: Brainsight
+coordinate_system: "NIfTI:S:Scanner"
+
+# Pipeline choices
+segmentation: SimNIBS              # SPM | SimNIBS
+targeting: PlanTUS                 # CoM | PlanTUS
+acoustic_sim: BabelBrain           # kWave | Brainsight | BabelBrain
+thermal_sim: BabelBrain            # Brainsight | BabelBrain
+
+# Data paths
+sub_list_dir: "SUB_LIST_UMD"       # relative to the station's data_root

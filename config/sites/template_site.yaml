@@ -1,0 +1,30 @@
+# Site template — fill in for a new site, one file per site.
+# Naming: site_<SITE>.yaml, where SITE = RIKEN | UMD | Brown | Iowa | ...
+# Copy this file, rename it, fill in every TBD, then copy template_station.yaml
+# once per machine at that site.
+#
+# This file holds what every machine at the site shares. What is one machine's
+# (paths, GPU, scheduler) goes in its station file, which names this one through
+# its own site: key; where both give a key, the station wins.
+#
+# NOTE: these configs are only needed for the Python pipeline (scripts/TUS/src/).
+# An all-in-one neuronavigation system (e.g. Rogue) that does segmentation,
+# targeting and simulation itself needs neither file.
+
+site: SITE_NAME                    # e.g. Brown, Iowa, UCL
+
+# Hardware
+transducer: MODEL_SITE             # e.g. CTX500_RIKEN, DPX500_UMD, DPX500_Brown
+neuronavigation: Brainsight        # Brainsight | other
+coordinate_system: "NIfTI:Scanner" # confirm in Brainsight preferences
+
+# Pipeline choices
+segmentation: SimNIBS              # SPM | SimNIBS
+targeting: PlanTUS                 # CoM | PlanTUS
+acoustic_sim: Brainsight           # kWave | Brainsight | BabelBrain
+thermal_sim: Brainsight            # Brainsight | BabelBrain
+
+# Data paths
+sub_list_dir: "TBD"                # default subject folder under the station's data_root; a
+                                   # pipeline YAML, --sub-list-dir or a notebook's
+                                   # SUB_LIST_DIR overrides it

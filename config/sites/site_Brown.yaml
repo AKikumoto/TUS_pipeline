@@ -1,0 +1,21 @@
+# Site — Brown University. What every Brown machine shares.
+# A station YAML (station_Brown_<station>.yaml) names this file through its own `site:` key
+# and adds the machine's paths and hardware; where both give a key, the station wins.
+# Split out of the station file on 2026-12-20, so a site fact is written once.
+#
+# There is no sub_list_dir here, as there was none in station_Brown_Oscar_AK.yaml: the key is
+# required, so loading a Brown station still stops with "missing required keys". That was
+# already so before the split (checked 2026-12-20) and is for the PI to fill in.
+
+site: Brown
+
+# Hardware
+transducer: DPX500_UMD             # see config/transducers/DPX500_UMD.yaml
+neuronavigation: Brainsight
+coordinate_system: "NIfTI:Scanner"
+
+# Pipeline choices
+segmentation: SimNIBS              # SPM | SimNIBS
+targeting: PlanTUS                 # CoM | PlanTUS
+acoustic_sim: BabelBrain           # kWave | Brainsight | BabelBrain
+thermal_sim: BabelBrain            # Brainsight | BabelBrain

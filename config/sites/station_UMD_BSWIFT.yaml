@@ -1,0 +1,92 @@
+# Station Configuration — University of Maryland BSWIFT II (BSOS HPC), the lab's shared folder
+# (every member of bswift-cfdlab uses the one package there, so this station is nobody's)
+# Setup guide: the lab's own notes, not published (CFDLab_projects resources/Computing/Zaratan/BSWIFT2_details.md)
+# Conda env:   the lab's mri, from config/conda/mri_environment_linux.yml
+# Job script:  config/HPC/UMD_BSWIFT/job_prepall.sh
+#
+# Runs every step: seg, reg, plantus, sweep and babel. Workbench 2.0.1 was installed on
+# 2026-12-16 (see workbench_bin), the same version as the Mac, and the GPU partition was
+# granted the same day. A GPU step is submitted with the partition and the card named on the
+# sbatch line, since job_prepall.sh asks for neither:
+#   sbatch -p restricted --gres=gpu:l4:1 --output=<log>/%x_%j.out config/HPC/UMD_BSWIFT/job_prepall.sh ...
+#
+# A path a module hands out is not a path a job can use. /software is mounted on the login
+# node only: on a compute node it does not exist at all (checked 2026-12-17), so every tool a
+# job calls must sit under /data. The fsl and freesurfer modulefiles both point into
+# /software/bswift2/apps, and both tools have a copy of the same version under
+# /data/software-research/software; the paths below are those copies, and the layout is not
+# the module's (FSL's bin is at the top, not under share/fsl/).
+
+site: UMD
+# The site's own facts (transducer, neuronavigation, coordinate system, the pipeline
+# choices and sub_list_dir) are in site_UMD.yaml, which the `site:` key above names.
+# This file holds only what is this machine's. Split on 2026-12-20.
+station: BSWIFT
+
+# Hardware
+brainsight_version: "2.5.1"
+
+# Pipeline choices
+# Computing device (BabelBrain GPU backend). One NVIDIA L4, 23 GB, on bswift2-compute-1-7 in
+# the restricted partition, reached by every member of gpu-users since 2026-12-16. Checked on
+# 2026-12-18 in job 5710353: driver 580.196.11, CUDA 13.0, /etc/OpenCL/vendors/nvidia.icd,
+# cupy 14.2.0 sees one device, pyopencl sees the NVIDIA CUDA platform. BabelViscoFDTD matches
+# this name as a substring of the card's own ("NVIDIA L4"), so "L4" is enough.
+computing_device: "L4"
+computing_backend: 1               # 1=CUDA, 2=OpenCL, 3=Metal
+
+# The one copy of this package on BSWIFT II: a clone of the public TUS_pipeline mirror, and
+# the only place a job is submitted from (PI, 2026-12-17). An rsync'd copy was used on
+# 2026-12-16 and the job log recorded no commit, so job_prepall.sh now refuses to run outside
+# a clone. The mirror is force-pushed with an unrelated history every time, so the clone is
+# brought up to date by resetting onto it, never by pulling:
+#   cd <package_dir> && git fetch origin && git reset --hard origin/main && git log -1
+# The mirror's commit message names the CFDLab_projects commit it was made from.
+package_dir: "/data/software-research/cfdlab/src/TUS_pipeline"
+
+# Software paths (BSWIFT II)
+# FSL 6.0.7, the /data copy, the same version as module fsl/6.0.7. PlanTUS needs it, not only
+# seg's --fix-qform: PlanTUS.py subtracts the filled scalp mask from the unfilled one with
+# fslmaths to find the air cavities. os.system does not check, so with FSL missing the air
+# volume is never written and PlanTUS stops on an empty final_tissues_air.stl, which is how
+# job 5710235 failed on all eight targets (2026-12-17).
+fsl_bin: "/data/software-research/software/shared/apps/fsl/6.0.7/bin"
+# Workbench 2.0.1 linux64, the same version as the Mac, installed 2026-12-16 from HCP's
+# workbench-linux64-v2.0.1.zip (the download page lists only 2.2.1 now; the 2.0.1 file is
+# still served and needs no login). An earlier 1.5.0 taken from fmriprep-23.0.1.sif was
+# replaced: it has no -scene-capture-image, only the older -show-scene, so the placement
+# figure would not have been written. bin_linux64/ also holds mesagl_wb_command, a software
+# OpenGL build, if offscreen rendering on a compute node needs it. The GPU node
+# bswift2-compute-1-7 has no /usr/lib64/libGLU.so.1 and every other node has it, so wb_command
+# ran everywhere but in a GPU job until setup_environment() started putting Workbench's own
+# libs_linux64_software_opengl/ on LD_LIBRARY_PATH (2026-12-18; see utils.py there).
+workbench_bin: "/data/software-research/cfdlab/src/workbench-2.0.1/bin_linux64"
+# PlanTUS calls mris_convert to write the SimNIBS scalp mesh as GIFTI, and stops if it is
+# absent. This is the /data copy of FreeSurfer 7.4.1, the one a compute node can read; the
+# module's /software path looks identical from the login node and is empty inside a job
+# (a plantus job failed that way on 2026-12-17, job 5710230). mris_convert 7.4.1 runs there
+# with no license file. The Mac and the iMac have 8.1.0, so this is the one version that does
+# not match between the sites. Unlike Workbench, nothing here renders: the call converts
+# vertices and faces, and the figure is drawn by wb_command afterwards.
+freesurfer_home: "/data/software-research/software/freesurfer/7.4.1/freesurfer"
+babelbrain_dir: "/data/software-research/cfdlab/src/BabelBrain"
+
+# Scheduler (SLURM)
+# run_prepall.py submits itself here, through job_script, with the options below. Measured on
+# this machine, 2026-12-16 to 20 (sacct): seg 1:24 h and 10.0 G for one subject, reg 7 min and
+# 2.0 G, a whole pipeline YAML's sweep 57 min to 3:58 h and up to 18.8 G. 8 CPUs, 32 G and 12 h
+# covered every one of them. A step that calls BabelBrain (sweep, babel) needs the GPU, which is
+# bswift2-compute-1-7, the restricted partition's one node (sinfo, 2026-12-20). The three sweeps
+# of 2026-12-18 reached the card with -p restricted and no --gres; the card is asked for all the
+# same, so two jobs do not meet on it. A command-line option beats job_prepall.sh's own #SBATCH.
+scheduler: slurm
+job_script: config/HPC/UMD_BSWIFT/job_prepall.sh
+sbatch:
+  cpu: "--partition=main --cpus-per-task=8 --mem=32G --time=12:00:00"
+  gpu: "--partition=restricted --gres=gpu:l4:1 --cpus-per-task=8 --mem=32G --time=12:00:00"
+
+# Data paths (BSWIFT II): working copies only, deleted once the results are back
+data_root: "/data/software-research/cfdlab/P.NIBSExecute/"
+atlases_dir: "/data/software-research/cfdlab/atlases"   # NILEARN_DATA for step 2; copied
+                                   # from the PI's Mac on 2026-12-20, 121 files md5-checked.
+                                   # EC/ and bn/ are not nilearn downloads and cannot be refetched.

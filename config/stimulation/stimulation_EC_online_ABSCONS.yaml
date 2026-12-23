@@ -1,0 +1,60 @@
+# ============================================================
+# Stimulation Protocol
+# ============================================================
+# Target:      Entorhinal cortex (alEC / pmEC, Maass 2015); which one, and the
+#              side, are not decided (DESIGN, Open design questions 6).
+# Mode:        Online TUS, trial-locked: 300 ms from the stimulus or from the
+#              response, one timing per session (the task's TUS timing prompt)
+# Experiment:  proj_abscons_tusOnline (TUS_RACTABSCONS), four rules
+# Basis:       The sonication of stimulation_EC_Caudate_online_OsadaTMSTUS.yaml
+#              (Fomenko et al. 2020, eLife 9:e54497), unchanged; only the
+#              session's timing differs. The TUS system's timer is set to 300 ms
+#              (PROTOCOL_proj_abscons_tusOnline.md).
+# Status:      2026-12-08: DurationOff and Repetitions from the project's
+#              DESIGN and the PI's RT of about 500 ms; the 10 s between blocks
+#              is the PI's.
+# Used by:     src/run_babelbrain.py --stim
+#
+# Device is not described here.  Focal range, carrier frequency and the
+# calibration table belong to the transducer YAML named by the site config
+# (config/sites/*.yaml -> config/transducers/*.yaml).
+#
+# Protocol values below are restated for reading; BabelBrain uses the
+# AllDC_PRF_Duration block at the bottom of this file.
+#   Pulse width:           0.1 ms   (= 1000 / PRF x DC = 1000/1000 x 0.1)
+#   PRF:                   1000 Hz
+#   DC:                    0.1      (10 %)
+#   Duration per cycle:    0.3 s    (one sonication per stimulated trial)
+#   DurationOff per cycle: 3.7 s    (see Session timing)
+#   Repetitions:           24       (stimulated trials in one block)
+#   Groups:                48       (experimental blocks), 10 s apart
+#
+# Session timing (DESIGN_proj_abscons_tusOnline.md, Blocks and timing, Assignment)
+#   Trial      RSI 1200 ms + CSI 300 ms + RT about 500 ms (PI, 2026-12-08) = 2.0 s
+#   Stimulated half the trials: 8 of the 16 conjunctions, 3 times each in a
+#              block of 48, so 24 a block, in the block's random order
+#   Interval   one sonication per two trials on average, 4.0 s, so
+#              DurationOff = 4.0 - 0.3 = 3.7 s. Two stimulated trials in a row
+#              come 2.0 s apart; the average is what heating follows over a block.
+#   Session    48 experimental blocks x 24 = 1152 sonications. The practice
+#              block is left out: whether it is stimulated is not decided.
+#   Between blocks: at least 10 s without sonication (PI, 2026-12-08); DESIGN
+#              gives 2 s of feedback and 15 s of rest, and the shorter pause
+#              is the one that leaves less time to cool. BabelBrain runs
+#              Repetitions cycles as one group, NumberGroupedSonications groups
+#              in all, and PauseBetweenGroupedSonications after each group
+#              (ThermalModeling/CalculateTemperatureEffects.py, RunBHTECycles).
+#              One session: 48 x (24 x 4.0 s + 10 s) = 5088 s.
+#
+# Glossary: see stimulation_EC_Caudate_online_OsadaTMSTUS.yaml.
+
+BaseIsppa: 5.0  # W/cm² — planned in-situ ISPPA at focal point; BHTE scaling reference
+
+AllDC_PRF_Duration:
+  - DC: 0.1
+    PRF: 1000.0
+    Duration: 0.3          # one sonication per stimulated trial
+    DurationOff: 3.7       # two trials of 2.0 s on average, minus 0.3 s
+    Repetitions: 24        # stimulated trials in one block
+    NumberGroupedSonications: 48           # experimental blocks
+    PauseBetweenGroupedSonications: 10.0   # s between blocks (PI, 2026-12-08)

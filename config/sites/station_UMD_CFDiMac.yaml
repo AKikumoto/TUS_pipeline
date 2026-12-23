@@ -1,0 +1,28 @@
+# Site Configuration: University of Maryland (CFD Lab), Station: iMac (the lab's analysis iMac)
+
+site: UMD
+# The site's own facts (transducer, neuronavigation, coordinate system, the pipeline
+# choices and sub_list_dir) are in site_UMD.yaml, which the `site:` key above names.
+# This file holds only what is this machine's. Split on 2026-12-20.
+# The head model is made elsewhere: SimNIBS 4.5 and later do not run on Intel Macs.
+station: CFDiMac
+
+# Hardware
+brainsight_version: "2.5.14"       # the version installed here (2026-12-18)
+
+# Pipeline choices
+num_threads: 8
+
+# Computing device (BabelBrain GPU backend)
+computing_device: "Radeon Pro 580X"
+computing_backend: 3               # 1=CUDA, 2=OpenCL, 3=Metal; not tested on this machine yet
+
+# Software paths
+fsl_bin: "~/fsl/bin"
+workbench_bin: "/Applications/workbench/ConnectomeWorkbench.app/Contents/usr/bin"
+freesurfer_home: "/Applications/freesurfer/8.1.0"
+babelbrain_dir: "~/BabelBrain"     # git clone of ProteusMRIgHIFU/BabelBrain
+
+# Data paths
+data_root: "~/P.NIBSExecute/"      # local disk, never a network drive
+atlases_dir: "~/P.NIBSExecute/atlases"   # group masks (step02) are not made here; a valid local path, not "TBD"

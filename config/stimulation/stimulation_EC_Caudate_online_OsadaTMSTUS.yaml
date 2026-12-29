@@ -1,0 +1,111 @@
+# ============================================================
+# Stimulation Protocol
+# ============================================================
+# Target:      dorsal caudate (dCaExec_Tziortzi2014) and aMCC (aMCC_NeuroSynth112), one
+#              protocol for both (PI, 2026-12-22). Written for EC and the dorsal caudate in
+#              proj_abs_cons's earlier design; EC has had its own, EC_online_ABSCONS, since
+#              2026-12-08. The name stays, as it labels thermal outputs.
+# Mode:        Online TUS, trial-locked, delivered 0-300 ms after the response
+# Experiment:  proj_error_tusOnline, error monitoring under a response deadline
+# Basis:       Fomenko et al. (2020) eLife 9:e54497: 500 kHz, PRF 1 kHz,
+#              DC 10-50 %, 0.1-0.5 s sonication, in-situ ISPPA 2.32 W/cm2.
+#              The 300 ms sonication was chosen to sit inside proj_abs_cons's
+#              1200 ms RSI without overlapping the next cue; proj_error_tusOnline's
+#              RSI is 600 ms.  Fomenko saw no MEP
+#              suppression below 0.4 s of sonication, so 300 ms is provisional
+#              until the lab's own timing data say otherwise.
+# Used by:     scripts/TUS/notebook/step05_babelbrain.ipynb
+#
+# Device is not described here.  Focal range, carrier frequency and the
+# calibration table belong to the transducer YAML named by the site config
+# (config/sites/*.yaml -> config/transducers/*.yaml).  Measured per-subject
+# focal depths belong to the study's status document, not to a protocol file.
+#
+# Protocol values below are restated for reading; BabelBrain uses the
+# AllDC_PRF_Duration block at the bottom of this file.
+#   Pulse width:           0.1 ms   (= 1000 / PRF x DC = 1000/1000 x 0.1)
+#   PRF:                   1000 Hz
+#   DC:                    0.1      (10 %)
+#   Duration per cycle:    0.3 s    (one sonication per stimulated trial)
+#   DurationOff per cycle: 2.5 s    (two trials of 1.4 s, minus the 0.3 s on)
+#   Repetitions:           7        (stimulated trials in one block)
+#   Grouped sonications:   45       (blocks on one side)
+#   Pause between groups:  4 s      (between blocks)
+#
+# Task timing (proj_error_tusOnline, TEST)
+#   180 blocks of 18 s; the side changes every 45 blocks
+#   half the trials are stimulated, at random (DESIGN, tentative)
+#   one sonication right after the response, none on a sham day
+#
+# The values above are from proj_error_tusOnline's task as pilot 3 ran it without TUS
+# (proj_error_tusOffline's data/pilot3/beh, 9 TEST files): 13.2 trials per 18 s block, 1.40 s
+# per trial, blocks 4 s apart at the 10th percentile; every other trial stimulated on average
+# (PI, 2026-12-22). They replace the placeholders 1.7 s and 200 (PI, 2026-12-22: Pause 4 s).
+# The record is proj_error_tusOnline's scratch/RESULTS.md. Only the thermal solve reads them,
+# so every thermal output under this protocol before 2026-12-22 used the placeholders.
+#
+# ============================================================
+# Glossary
+# ============================================================
+# BaseIsppa    Planned in-situ ISPPA (W/cm²) at the focal point; the reference
+#              intensity for the BHTE thermal solve. Set to your intended
+#              experimental in-situ intensity. BabelBrain scales results linearly
+#              from this value — no re-simulation needed for other power levels.
+#              The TPO takes free-field (in-water) ISPPA as its input, not the
+#              in-situ value, so the two differ by the skull/scalp loss.
+#              write_tpo_summary_BB() back-calculates the per-subject setting
+#              into *_Summary.csv (one row per DC/PRF/Duration combination):
+#                required_freefield_isppa_w_cm2 = BaseIsppa / derating_ratio
+#                required_freefield_ispta_w_cm2 = the above x DC
+#                derating_ratio, derating_dB    = (max |p| in brain /
+#                                                  max |p| in water) ** 2
+#              When the transducer YAML carries calibration.isppa_w_per_cm2
+#              (CTX-500 has it, the UMD DPX-500 does not) the CSV also gives
+#              calibrated_ref_isppa_w_cm2, factor_vs_calibrated_ref,
+#              exceeds_calibrated_ref, and insitu_isppa_at_ref_w_cm2 (the
+#              in-situ ISPPA reachable at the calibrated reference).
+#              Exceeding the reference is reported, not blocked -- the TPO
+#              power limit is adjustable, though the vendor calls operating
+#              above the calibrated range off-label.
+#              Set here to 5 W/cm2, the top of the planned 2.3-5 W/cm2 range;
+#              the thermal result scales linearly, so 2.3 W/cm2 reads as 0.46 x this.
+#
+# AllDC_PRF_Duration  List of protocol variants; each entry runs one BHTE solve.
+#
+#   DC          Duty cycle (0–1): fraction of each pulse period during which
+#               ultrasound is active.  ISPTA = ISPPA × DC.
+#               E.g. DC=0.1, PRF=1000 Hz → 0.1 ms on per 1 ms period.
+#
+#   PRF         Pulse repetition frequency (Hz): number of pulses per second
+#               within the sonication burst.  Controls burst structure, not the
+#               carrier (transducer) frequency.
+#
+#   Duration    Sonication-on duration per cycle (s): how long the device fires
+#               in one on/off repetition.
+#
+#   DurationOff Rest duration per cycle (s): cool-down between repetitions.
+#
+#   Repetitions Number of complete on/off cycles.
+#               Total time = Repetitions × (Duration + DurationOff).
+#               E.g. Repetitions=200, Duration=0.3 s, DurationOff=1.7 s → 400 s.
+#
+#   NumberGroupedSonications
+#               Number of grouped bursts within each Duration block.
+#               1 = single continuous burst per cycle (no sub-grouping).
+#               Required key for BabelBrain CalculateThermalProcess.
+#
+#   PauseBetweenGroupedSonications
+#               Pause between grouped bursts within one Duration block (s).
+#               0.0 when NumberGroupedSonications=1 (no-op).
+#               Required key for BabelBrain CalculateThermalProcess.
+
+BaseIsppa: 5.0  # W/cm² — planned in-situ ISPPA at focal point; BHTE scaling reference
+
+AllDC_PRF_Duration:
+  - DC: 0.1
+    PRF: 1000.0
+    Duration: 0.3          # one sonication per stimulated trial
+    DurationOff: 2.5       # two trials of 1.4 s on average, minus 0.3 s
+    Repetitions: 7         # stimulated trials in one block
+    NumberGroupedSonications: 45           # blocks on one side
+    PauseBetweenGroupedSonications: 4.0    # s between blocks (PI, 2026-12-22)

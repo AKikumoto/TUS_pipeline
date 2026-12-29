@@ -1,0 +1,12 @@
+# Site — Brown University. What every Brown machine shares.
+# A station YAML (station_Brown_<station>.yaml) names this file through its own `site:` key
+# and adds the machine's paths and hardware; where both give a key, the station wins.
+# It holds the lab's equipment and nothing else. The subject folder and the method choices
+# are an experiment's, in its pipeline YAML.
+
+site: Brown
+
+# Hardware
+transducer: DPX500_UMD             # see config/transducers/DPX500_UMD.yaml
+neuronavigation: Brainsight
+coordinate_system: "NIfTI:Scanner"

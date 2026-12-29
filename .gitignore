@@ -1,0 +1,2 @@
+# This machine's station: one line, the name of its station YAML. Each machine has its own.
+config/sites/THIS_STATION
